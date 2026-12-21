@@ -18,6 +18,7 @@ from src.data import Operation, make_modular_arithmetic_dataset
 from src.metrics import collect_weight_norms, compute_custom_diagnostics, evaluate_split
 from src.models import build_model
 from src.optimizers import build_optimizer
+from src.reporting import write_metrics_csv, write_weights_report
 
 
 @dataclass
@@ -152,6 +153,9 @@ def train(config: TrainConfig) -> Path:
 
     if config.save_checkpoint:
         torch.save(model.state_dict(), run_dir / "model.pt")
+
+    write_metrics_csv(run_dir)
+    write_weights_report(run_dir, state_dict=model.state_dict(), config=asdict(config))
 
     return run_dir
 
