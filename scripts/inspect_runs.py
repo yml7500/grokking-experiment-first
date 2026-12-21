@@ -1,7 +1,7 @@
-"""Inspect, export (CSV / text), and plot training runs and model weights.
+"""Inspect, export (CSV / Markdown), and plot training runs and model weights.
 
 Examples:
-    # Summarize all runs in runs/, export metrics.csv + weights_report.txt, and plot:
+    # Summarize all runs in runs/, export metrics.csv + weights_report.md, and plot:
     python scripts/inspect_runs.py
 
     # Inspect specific runs with full per-step and per-layer tables + open plot window:

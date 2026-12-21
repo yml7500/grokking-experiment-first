@@ -99,7 +99,7 @@ def write_weights_report(
     rows: list[dict[str, Any]] | None = None,
     config: dict[str, Any] | None = None,
 ) -> Path:
-    """Write a readable plain-text summary of config, training stats, and model weights."""
+    """Write a GitHub-Flavored Markdown summary of config, training stats, and model weights."""
     if config is None:
         config = load_run_config(run_dir)
     if rows is None:
@@ -110,69 +110,69 @@ def write_weights_report(
             state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=True)
 
     lines: list[str] = []
-    lines.append(f"RUN REPORT: {run_dir.name}")
-    lines.append("=" * 72)
+    lines.append(f"# Run Report: `{run_dir.name}`")
 
     if config:
-        lines.append("\n[Configuration]")
+        lines.append("\n## Configuration\n")
+        lines.append("| Parameter | Value |")
+        lines.append("|---|---|")
         for k, v in config.items():
-            lines.append(f"  {k}: {v}")
+            lines.append(f"| `{k}` | `{v}` |")
 
     if rows:
         best_val = max(rows, key=lambda r: r["val_acc"] if r["val_acc"] == r["val_acc"] else -1.0)
         first = rows[0]
         last = rows[-1]
-        lines.append("\n[Run Summary]")
-        lines.append(f"  steps:          {first['step']} -> {last['step']} ({len(rows)} logged points)")
-        lines.append(f"  elapsed_sec:    {last.get('elapsed_sec', 'n/a')}")
-        lines.append(f"  final_train:    loss={last['train_loss']:.6f}, acc={last['train_acc']:.4f}")
-        lines.append(f"  final_val:      loss={last['val_loss']:.6f}, acc={last['val_acc']:.4f}")
+        lines.append("\n## Run Summary\n")
+        lines.append(f"- **Steps:** `{first['step']}` → `{last['step']}` ({len(rows)} logged points)")
+        lines.append(f"- **Elapsed:** `{last.get('elapsed_sec', 'n/a')} s`")
+        lines.append(f"- **Final Train:** loss `{last['train_loss']:.6f}`, acc `{last['train_acc']:.4f}`")
+        lines.append(f"- **Final Val:** loss `{last['val_loss']:.6f}`, acc `{last['val_acc']:.4f}`")
         lines.append(
-            f"  best_val_acc:   {best_val['val_acc']:.4f} at step {best_val['step']} "
-            f"(val_loss={best_val['val_loss']:.6f})"
+            f"- **Best Val Acc:** `{best_val['val_acc']:.4f}` at step `{best_val['step']}` "
+            f"(val loss `{best_val['val_loss']:.6f}`)"
         )
 
-        lines.append("\n[Training / Validation Trajectory]")
-        lines.append(
-            f"  {'step':>7} | {'train_loss':>10} | {'train_acc':>9} | "
-            f"{'val_loss':>10} | {'val_acc':>9} | {'norm/total':>10}"
-        )
-        lines.append("  " + "-" * 68)
+        lines.append("\n## Training / Validation Trajectory\n")
+        lines.append("| Step | Train Loss | Train Acc | Val Loss | Val Acc | Total Weight Norm |")
+        lines.append("|---:|---:|---:|---:|---:|---:|")
         for r in rows:
             lines.append(
-                f"  {r['step']:7d} | {r['train_loss']:10.5f} | {r['train_acc']:9.4f} | "
-                f"{r['val_loss']:10.5f} | {r['val_acc']:9.4f} | {r.get('norm/total', float('nan')):10.4f}"
+                f"| {r['step']} | {r['train_loss']:.5f} | {r['train_acc']:.4f} | "
+                f"{r['val_loss']:.5f} | {r['val_acc']:.4f} | {r.get('norm/total', float('nan')):.4f} |"
             )
 
     if state_dict is not None:
         summaries = summarize_state_dict(state_dict)
         total_params = sum(s["numel"] for s in summaries)
-        lines.append(f"\n[Model Weights & Network Values] (total parameters: {total_params:,})")
-        lines.append(
-            f"  {'layer':<24} | {'shape':<12} | {'fro_norm':>9} | {'spec_norm':>9} | "
-            f"{'mean':>9} | {'std':>8} | {'min':>9} | {'max':>9}"
-        )
-        lines.append("  " + "-" * 106)
+        lines.append(f"\n## Model Weights & Network Values ({total_params:,} total parameters)\n")
+        lines.append("| Layer | Shape | Frobenius Norm | Spectral Norm | Mean | Std | Min | Max |")
+        lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
         for s in summaries:
-            shape_str = "x".join(str(d) for d in s["shape"])
-            spec_str = f"{s['spectral_norm']:9.4f}" if s["spectral_norm"] is not None else f"{'n/a':>9}"
+            shape_str = "×".join(str(d) for d in s["shape"])
+            spec_str = f"{s['spectral_norm']:.4f}" if s["spectral_norm"] is not None else "—"
             lines.append(
-                f"  {s['name']:<24} | {shape_str:<12} | {s['frobenius_norm']:9.4f} | {spec_str} | "
-                f"{s['mean']:9.5f} | {s['std']:8.4f} | {s['min']:9.4f} | {s['max']:9.4f}"
+                f"| `{s['name']}` | `{shape_str}` | {s['frobenius_norm']:.4f} | {spec_str} | "
+                f"{s['mean']:.5f} | {s['std']:.4f} | {s['min']:.4f} | {s['max']:.4f} |"
             )
 
-        lines.append("\n[Top-5 Singular Values (2D Weight Matrices)]")
+        lines.append("\n### Top-5 Singular Values (2D Weight Matrices)\n")
+        lines.append("| Layer | Top-5 Singular Values |")
+        lines.append("|---|---|")
         for s in summaries:
             if s["top_singular_values"]:
-                lines.append(f"  {s['name']:<24}: {s['top_singular_values']}")
+                vals = ", ".join(f"{v:.4f}" for v in s["top_singular_values"])
+                lines.append(f"| `{s['name']}` | `{vals}` |")
 
-        lines.append("\n[Sample Raw Weight Values (first 5 entries per tensor)]")
+        lines.append("\n### Sample Raw Weight Values (first 5 entries per tensor)\n")
+        lines.append("| Layer | First 5 Values |")
+        lines.append("|---|---|")
         for name, tensor in state_dict.items():
             flat = tensor.detach().float().cpu().reshape(-1)[:5].tolist()
             formatted = ", ".join(f"{v:+.5f}" for v in flat)
-            lines.append(f"  {name:<24}: [{formatted}, ...]")
+            lines.append(f"| `{name}` | `[{formatted}, ...]` |")
 
-    report_path = run_dir / "weights_report.txt"
+    report_path = run_dir / "weights_report.md"
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report_path
 
