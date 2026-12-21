@@ -1,0 +1,20 @@
+{
+  "run_name": "gd_example",
+  "output_dir": "runs",
+  "seed": 0,
+  "device": "cpu",
+  "modulus": 97,
+  "operation": "add",
+  "train_fraction": 0.5,
+  "model": "mlp",
+  "model_kwargs": {},
+  "optimizer": "gd",
+  "lr": 0.1,
+  "weight_decay": 0.01,
+  "momentum": 0.9,
+  "optimizer_kwargs": {},
+  "steps": 5000,
+  "batch_size": null,
+  "log_every": 500,
+  "save_checkpoint": true
+}

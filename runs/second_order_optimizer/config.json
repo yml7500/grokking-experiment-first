@@ -1,0 +1,22 @@
+{
+  "run_name": "second_order_optimizer",
+  "output_dir": "runs",
+  "seed": 0,
+  "device": "cpu",
+  "modulus": 97,
+  "operation": "add",
+  "train_fraction": 0.5,
+  "model": "mlp",
+  "model_kwargs": {},
+  "optimizer": "second_order",
+  "lr": 0.007,
+  "weight_decay": 0.1,
+  "momentum": 0.9,
+  "optimizer_kwargs": {
+    "precond_freq": 10
+  },
+  "steps": 10000,
+  "batch_size": null,
+  "log_every": 500,
+  "save_checkpoint": true
+}
