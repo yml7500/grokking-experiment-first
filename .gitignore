@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
 *.pyc
-runs/
+runs/**/model.pt
+runs/**/weights.csv
 .DS_Store
