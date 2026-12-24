@@ -84,10 +84,7 @@ class GeneralGD(Optimizer):
 
 
 class MatrixOrthogonalOptimizer(Optimizer):
-    """Skeleton PyTorch Optimizer for matrix-orthogonalized methods (e.g. Muon / Polar SVD).
-
-    Plumbing is provided; implement the matrix update math in `_compute_matrix_update`.
-    """
+    """PyTorch Optimizer for matrix-orthogonalized methods (Newton-Schulz / Muon Quintic)."""
 
     def __init__(
         self,
@@ -201,11 +198,7 @@ class HybridOptimizer:
 
 
 class SecondOrderOptimizer(Optimizer):
-    """Skeleton PyTorch Optimizer for second-order / Kronecker preconditioning methods
-    (e.g. Shampoo, SOAP, K-FAC, or Gauss-Newton preconditioning).
-
-    Plumbing is provided; implement the preconditioner math in `_compute_preconditioned_update`.
-    """
+    """PyTorch Optimizer for second-order preconditioning methods (EMA Shampoo preconditioning)"""
 
     def __init__(
         self,
