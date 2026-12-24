@@ -4,3 +4,4 @@ __pycache__/
 runs/**/model.pt
 runs/**/weights.csv
 .DS_Store
+HANDOFF.md
