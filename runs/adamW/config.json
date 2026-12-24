@@ -1,6 +1,6 @@
 {
-  "run_name": "adamW",
-  "output_dir": "runs",
+  "run_name": "adamw",
+  "output_dir": "runs/controlled",
   "seed": 0,
   "device": "cpu",
   "modulus": 97,
@@ -10,11 +10,11 @@
   "model_kwargs": {},
   "optimizer": "adamw",
   "lr": 0.001,
-  "weight_decay": 0.5,
+  "weight_decay": 1.0,
   "momentum": 0.9,
   "optimizer_kwargs": {},
   "steps": 10000,
   "batch_size": null,
-  "log_every": 500,
+  "log_every": 100,
   "save_checkpoint": true
 }

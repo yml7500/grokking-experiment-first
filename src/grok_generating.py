@@ -2,6 +2,8 @@ import torch
 import numpy as np
 import torch.nn as nn
 
+# a basic training loop, unused in the project -- simple examination
+# of PyTorch capabilities.
 a = torch.tensor([_ for _ in range(97)])
 b = torch.tensor([_ for _ in range(97)])
 

@@ -1,6 +1,6 @@
 {
   "run_name": "matrix_orth",
-  "output_dir": "runs",
+  "output_dir": "runs/controlled",
   "seed": 0,
   "device": "cpu",
   "modulus": 97,
@@ -9,12 +9,12 @@
   "model": "mlp",
   "model_kwargs": {},
   "optimizer": "matrix_orth",
-  "lr": 0.05,
-  "weight_decay": 0.3,
-  "momentum": 0.2,
+  "lr": 0.004,
+  "weight_decay": 0.25,
+  "momentum": 0.9,
   "optimizer_kwargs": {},
   "steps": 10000,
   "batch_size": null,
-  "log_every": 500,
+  "log_every": 100,
   "save_checkpoint": true
 }

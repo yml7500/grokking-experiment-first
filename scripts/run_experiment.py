@@ -1,7 +1,12 @@
-"""Template runner script for your experiments and ablations.
+"""Controlled experiment runner for fair, comparable optimizer graphs.
 
-All experimental controls (seeds, learning rates, weight decays, optimizer comparisons,
-model sizes, train fractions) and ablation grids are intentionally left to you.
+All runs share the exact same task, model, seed, step budget, logging cadence,
+full-batch regime (1 step = 1 epoch), decoupled weight decay definition, and
+matched effective per-step weight decay clock (`lr * weight_decay = 1e-3`).
+
+Note: Mini-batch `torch.optim.SGD` is intentionally omitted from this primary
+comparison to avoid confounding full-batch vs. mini-batch step sizes and
+coupled-L2 vs. decoupled weight decay on the same x-axis.
 """
 
 from __future__ import annotations
@@ -16,71 +21,66 @@ if str(ROOT) not in sys.path:
 
 from src.train import TrainConfig, train
 
+DECAY_CLOCK = 1e-3  # Matched per-step decoupled weight shrinkage: lr * weight_decay
+
+SHARED = dict(
+    output_dir="runs/controlled",
+    model="mlp",
+    modulus=97,
+    operation="add",
+    train_fraction=0.5,
+    batch_size=None,  # Full-batch across all optimizers (1 step = 1 full epoch)
+    steps=10000,
+    log_every=100,    # Fine resolution to pinpoint memorization, loss peak, and grokking
+    seed=0,
+)
+
 
 def build_experiment_configs() -> list[TrainConfig]:
-    """Define the list of TrainConfig objects to execute.
-
-    TODO(user): Replace or expand this list with your own experimental controls
-    and ablation configurations (optimizers, LRs, weight decays, seeds, models, etc.).
-    """
-
-
+    """Controlled full-batch optimizer comparison at matched `lr * weight_decay = 1e-3`."""
     return [
         TrainConfig(
-            run_name="gd_example",
+            run_name="gd",
             optimizer="gd",
-            model="mlp",
-            steps=5000,
-            log_every=500,
-            weight_decay=0.01,
             lr=0.1,
+            weight_decay=DECAY_CLOCK / 0.1,       # 0.01
+            momentum=0.9,
+            **SHARED,
         ),
         TrainConfig(
-            run_name="SGD",
-            optimizer="sgd",
-            model="mlp",
-            steps=5000,
-            log_every=500,
-            batch_size=256,
-            weight_decay =1e-3,
-            lr=0.1,
-        ),
-        TrainConfig(
-            run_name="adamW",
+            run_name="adamw",
             optimizer="adamw",
-            model="mlp",
-            steps=10000,
-            log_every=500,
-            weight_decay=0.5,
-            lr=1e-3
+            lr=1e-3,
+            weight_decay=DECAY_CLOCK / 1e-3,      # 1.0
+            **SHARED,
         ),
         TrainConfig(
             run_name="matrix_orth",
             optimizer="matrix_orth",
-            model="mlp",
-            steps=10000,
-            log_every=500,
-            weight_decay=0.3,
-            lr=0.05,
-            momentum=0.2
+            lr=4e-3,
+            weight_decay=DECAY_CLOCK / 4e-3,      # 0.25
+            momentum=0.9,
+            **SHARED,
         ),
         TrainConfig(
-            run_name="second_order_optimizer",
+            run_name="second_order",
             optimizer="second_order",
-            model = "mlp",
-            steps=10000,
-            log_every=500,
-            weight_decay=0.1,
-            lr=7e-3,
-            optimizer_kwargs={"precond_freq": 10}
-        )
+            lr=1e-2,
+            weight_decay=DECAY_CLOCK / 1e-2,      # 0.1
+            optimizer_kwargs={"precond_freq": 10},
+            **SHARED,
+        ),
     ]
 
 
 def main() -> None:
     configs = build_experiment_configs()
     for cfg in configs:
-        print(f"\n=== Running: {cfg.run_name} ===")
+        print(
+            f"\n=== Running: {cfg.run_name} "
+            f"(opt={cfg.optimizer}, lr={cfg.lr}, wd={cfg.weight_decay:g}, "
+            f"lr*wd={cfg.lr * cfg.weight_decay:g}) ==="
+        )
         out_dir = train(cfg)
         print(f"Finished {cfg.run_name} -> {out_dir}")
 
