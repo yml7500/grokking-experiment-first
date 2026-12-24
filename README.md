@@ -34,7 +34,11 @@ The final reports can be found in the `runs` directory, with each optimizer havi
 | **`matrix_orth`** (Muon NS) | `0.004` | `0.25` | 800 | 12.43 (1,900) | 7,500 / **9,500** | 66.4 s | 85.23 | **4.52** | **202.6** |
 
 All optimizers converge to 100% validation accuracy, but are suited for different metrics. On the same effective decay rate, full grokking was achieved by AdamW at step 2900, gradient descent at step 3900, second-order optimization at step 4400, and matrix orthogonalization at step 9500.
+
 Results display that EMA Shampoo preconditioning for second-order optimization was able to compress to the *lowest effective rank* of 5.9 in the final fully-connected layer due to preconditioning of the gradient on the left and right that serves to equalize step sizes across dimensions and improve pruning from weight decay. 
+
 Full-batch gradient descent achieved the *lowest Frobenius norm* since it's inherently row-space constrained and leaves the orthogonal null-space at 0 to minimize weight vector norm.
+
 Matrix orthogonalization with Muon Newton-Schulz achieved the *lowest spectral norm* but had nearly full-rank weights since it factors out singular value as a factor in its steps -- therefore, updates move along all nonzero singular directions and not just the largest ones. While it may appear to grok undesirably at first glance, it's important to note that it remains highly stable when weight decay changes, such that other models may get trapped in saddle points or at the `W = 0` point while it continues to slowly optimize.
+
 Both AdamW and Muon Newton-Schulz monotonically decreased towards `training loss = 0`, while gradient descent and EMA Shampoo had a small rebound after memorization around step 1,200. This was because weight decay in gradient descent/EMA Shampoo weakened memorized weights and subsequently weakened their logits. However, AdamW and Muon NS never experienced this due to canceling out gradient magnitude in their updates.
